@@ -1,0 +1,31 @@
+# Laptop / CPU, smallest model: SmolLM2-135M (about 2x faster than local.yaml).
+# Measured on this laptop: ~4.3 s per 1000-token training example, ~16 tokens/s
+# generation. A full run (2 epochs) is roughly 45-60 min; predicting all 85 test
+# messages ~20 min. Expect weaker answers than the 0.5B model - that is the
+# size-vs-quality trade-off being tested.
+model: HuggingFaceTB/SmolLM2-135M-Instruct
+dtype: float32            # CPUs have no fast half precision
+quantize: null
+prompt: short             # one-line instruction; zero-shot runs always use the full one
+max_seq_len: 2048         # prompt + answer, in tokens; longer rows are left out of training
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+train:
+  epochs: 2               # cheap enough for a second pass
+  learning_rate: 3.0e-4   # small models tolerate (and often need) a higher rate
+  batch_size: 1
+  grad_accum: 8           # effective batch = batch_size x grad_accum
+  warmup_ratio: 0.05
+  gradient_checkpointing: false
+  logging_steps: 5
+  eval_steps: 25          # optimizer steps between validation-loss checks
+  max_val: 20             # validation rows used (null = all)
+
+predict:
+  max_new_tokens: 1024
+  limit: null             # all 85 test messages

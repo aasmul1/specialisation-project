@@ -1,0 +1,4 @@
+# Shell scripts must keep Unix line endings to run on IDUN, also when edited on Windows.
+*.sh     text eol=lf
+*.slurm  text eol=lf
+*.env    text eol=lf

@@ -1,0 +1,3 @@
+# Linux + NVIDIA (IDUN). The torch wheel from PyPI on Linux includes CUDA.
+-r requirements-llm.txt
+bitsandbytes>=0.45        # 4-bit QLoRA (configs/idun-qwen7b.yaml)

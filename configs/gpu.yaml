@@ -1,0 +1,30 @@
+# Kept for older runs; for IDUN use configs/idun-qwen{0.5b,1.5b,3b,7b}.yaml (batched prediction).
+# NVIDIA GPU (e.g. an A100 on IDUN, or a 24 GB card): a 7B model in 4-bit (QLoRA).
+# Needs: pip install bitsandbytes   (Linux / CUDA)
+# Llama works the same way: meta-llama/Llama-3.1-8B-Instruct (accept the licence on Hugging Face first)
+model: Qwen/Qwen2.5-7B-Instruct
+dtype: bfloat16
+quantize: 4bit
+prompt: short             # one-line instruction; zero-shot runs always use the full one
+max_seq_len: 4096
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+train:
+  epochs: 3
+  learning_rate: 2.0e-4
+  batch_size: 2
+  grad_accum: 8
+  warmup_ratio: 0.05
+  gradient_checkpointing: true    # needed to fit 4096-token examples of a 7B model
+  logging_steps: 5
+  eval_steps: 20
+  max_val: null
+
+predict:
+  max_new_tokens: 2048
+  limit: null

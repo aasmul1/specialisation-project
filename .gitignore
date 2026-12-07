@@ -1,0 +1,30 @@
+# Data stays out of git: the real e-mails are confidential, the rest is generated.
+# Copy data/example_data_llm.tsv to IDUN with rsync/scp; rebuild everything else there.
+data/
+*.tsv
+!glossaries/*.tsv
+
+# Personal IDUN settings (e-mail etc.), see idun/config.env
+idun/local.env
+
+# Notebooks run on the real data (outputs hold e-mails); templates live in notebook/
+notebook/real/
+
+# Aggregate profiles of the real data (scripts/profile_raw.py, inspect_raw.py)
+profile.txt
+inspect.txt
+
+# Generated
+models/
+output/
+logs/
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+
+# The old flat-format mock files from the first generator version
+/train.jsonl
+/train.chat.jsonl
+
+# The report is its own git repository (report/.git), synced with Overleaf
+report/

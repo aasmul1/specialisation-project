@@ -1,0 +1,15 @@
+# LLM pipeline (scripts/llm/). Versions tested on the laptop (CPU, Python 3.11):
+#   torch 2.4.1, transformers 4.57.6, peft 0.21.0, accelerate 1.15.0
+torch>=2.4
+transformers>=4.57,<5
+peft>=0.21
+accelerate>=1.0
+huggingface_hub
+pyyaml
+scikit-learn
+numpy
+duckdb>=1.1               # real-data Parquet + profiling (scripts/profile_raw.py, sample_raw.py)
+pandas                    # notebooks (notebook/eda_clean.ipynb)
+matplotlib
+xgboost>=2.0              # scripts/train_clean_classifier.py
+# GPU / IDUN: pip install -r requirements-gpu.txt (adds bitsandbytes for the 4-bit 7B config)

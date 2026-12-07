@@ -1,0 +1,32 @@
+# IDUN (one A100, 40 or 80 GB): Qwen2.5-0.5B-Instruct, plain LoRA in bf16.
+# Smallest model of the size ladder 0.5B -> 1.5B -> 3B -> 7B; same settings except model/batch.
+# Choose the dataset per run:  train_sft.py --data mock|real   (default below)
+model: Qwen/Qwen2.5-0.5B-Instruct
+data: real
+dtype: bfloat16
+quantize: null
+prompt: short             # one-line instruction; zero-shot runs always use the full one
+max_seq_len: 4096         # prompt + answer in training; ~1.6% of mock rows and a few real ones are longer
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+train:
+  epochs: 2               # override per run with --epochs (e.g. 1 for 4000 mock rows, 3 for 748 real)
+  learning_rate: 2.0e-4
+  batch_size: 4
+  grad_accum: 4           # effective batch 16
+  warmup_ratio: 0.05
+  gradient_checkpointing: true
+  logging_steps: 10
+  eval_steps: 50
+  max_val: 100            # validation rows for the loss curve (null = all)
+
+predict:
+  max_new_tokens: 2048    # long position lists need long answers
+  max_prompt_tokens: 8192 # inputs longer than this are cut (Qwen2.5 handles 32k)
+  batch_size: 16
+  limit: null

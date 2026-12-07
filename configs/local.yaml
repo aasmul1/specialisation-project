@@ -1,0 +1,28 @@
+# Laptop / CPU: a small model, for building and debugging the pipeline.
+# The scripts are identical on a GPU - only this file changes (see gpu.yaml).
+model: Qwen/Qwen2.5-0.5B-Instruct
+dtype: float32            # CPUs have no fast half precision
+quantize: null            # "4bit" needs an NVIDIA GPU and bitsandbytes
+prompt: short             # one-line instruction; zero-shot runs always use the full one
+max_seq_len: 2048         # prompt + answer, in tokens; longer rows are left out of training
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+train:
+  epochs: 1
+  learning_rate: 2.0e-4
+  batch_size: 1
+  grad_accum: 8           # effective batch = batch_size x grad_accum
+  warmup_ratio: 0.05
+  gradient_checkpointing: false   # ~10 s per 1000-token example, peak RAM ~7.5 GB at 2048 tokens
+  logging_steps: 5
+  eval_steps: 25          # optimizer steps between validation-loss checks
+  max_val: 20             # validation rows used (null = all); evaluation is slow on CPU
+
+predict:
+  max_new_tokens: 1024
+  limit: null             # all 85 test messages (~40 min on the laptop)

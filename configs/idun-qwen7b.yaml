@@ -1,0 +1,31 @@
+# IDUN (one A100): Qwen2.5-7B-Instruct in 4-bit (QLoRA). Needs bitsandbytes (requirements-gpu.txt).
+# Same as gpu.yaml, plus batched prediction. See idun-qwen0.5b.yaml for comments.
+model: Qwen/Qwen2.5-7B-Instruct
+data: real
+dtype: bfloat16
+quantize: 4bit
+prompt: short
+max_seq_len: 4096
+
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+train:
+  epochs: 2
+  learning_rate: 2.0e-4
+  batch_size: 2
+  grad_accum: 8
+  warmup_ratio: 0.05
+  gradient_checkpointing: true    # needed to fit 4096-token examples of a 7B model
+  logging_steps: 10
+  eval_steps: 50
+  max_val: 100
+
+predict:
+  max_new_tokens: 2048
+  max_prompt_tokens: 8192
+  batch_size: 8
+  limit: null
